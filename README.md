@@ -42,6 +42,26 @@ cp .env.example .env
 pnpm dev
 ```
 
+## Docker
+
+Build the production image, supplying the public Vite configuration at build time:
+
+```sh
+docker build \
+  --build-arg VITE_SUPABASE_URL=https://your-project.supabase.co \
+  --build-arg VITE_SUPABASE_ANON_KEY=your-anon-key \
+  --build-arg VITE_API_URL=https://api.example.com \
+  -t coltivio-web .
+```
+
+Run the static web app on <http://localhost:8080>:
+
+```sh
+docker run --rm -p 8080:8080 coltivio-web
+```
+
+The Vite variables are embedded in the frontend bundle during the image build, so changing them requires rebuilding the image. These are client-side values; do not pass private server secrets as build arguments.
+
 ## Environment variables
 
 ```
