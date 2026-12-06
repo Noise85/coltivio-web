@@ -44,25 +44,27 @@ pnpm dev
 
 ## Docker
 
-Build the production image, supplying the public Vite configuration at build time:
+Build the image once; application configuration is provided when the container starts, so you can reuse the same image across environments:
 
 ```sh
-docker build \
-  --build-arg VITE_SUPABASE_URL=https://your-project.supabase.co \
-  --build-arg VITE_SUPABASE_ANON_KEY=your-anon-key \
-  --build-arg VITE_API_URL=https://api.example.com \
-  -t coltivio-web .
+docker build -t coltivio-web .
 ```
 
-Run the static web app on <http://localhost:8080>:
+Run the static web app at <http://localhost:8080>, passing the public client configuration at runtime:
 
 ```sh
-docker run --rm -p 8080:8080 coltivio-web
+docker run --rm -p 8080:8080 \
+  -e VITE_SUPABASE_URL=http://localhost:54321 \
+  -e VITE_SUPABASE_ANON_KEY=<local-anon-key> \
+  -e VITE_API_URL=http://localhost:8000 \
+  coltivio-web
 ```
 
-The Vite variables are embedded in the frontend bundle during the image build, so changing them requires rebuilding the image. These are client-side values; do not pass private server secrets as build arguments.
+For the local API and Supabase-compatible Auth proxy, use the API URL and Auth proxy URL shown above. Obtain the local anon key from the API repository's `bootstrap` logs. The values are injected into a runtime config file when the container starts; changing them only requires restarting the container, not rebuilding the image. Since this is browser-side configuration, these values are visible to users; never pass private server secrets here. Ensure the URLs are reachable from the user's browser (for example, `localhost` refers to the browser's own machine).
 
 ## Environment variables
+
+For local development and Docker runtime configuration:
 
 ```
 VITE_SUPABASE_URL=

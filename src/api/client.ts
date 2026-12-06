@@ -1,10 +1,11 @@
 import createClient, { type Middleware } from 'openapi-fetch'
 import type { paths } from './schema'
 import { supabase } from '../lib/supabase'
+import { appConfig } from '../lib/config'
 import i18n from '../i18n'
 import { getStoredActiveFarmId, notifyFarmSelectionIssue } from '../lib/activeFarm'
 
-const baseUrl = import.meta.env.VITE_API_URL
+const baseUrl = appConfig.apiUrl
 
 if (!baseUrl) {
   throw new Error('Missing VITE_API_URL environment variable')
